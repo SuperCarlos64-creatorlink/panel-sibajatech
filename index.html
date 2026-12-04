@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Panel Admin Sibaja Tech</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef2f5; --ink:#14202b; --muted:#5b6b7a;
+    --line:#d7e0e7; --accent:#0e7c86; --accent-ink:#ffffff; --accent-soft:#e0f3f4;
+    --ok:#1a7f4b; --ok-soft:#e2f4e9; --warn:#9a6a00; --warn-soft:#fdf0d3;
+    --bad:#b3261e; --bad-soft:#fbe7e5; --chip:#eef2f5;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1116; --surface:#121c24; --surface2:#182430; --ink:#e8f0f5; --muted:#9db0bf;
+      --line:#24333f; --accent:#2dd4bf; --accent-ink:#06231f; --accent-soft:#0f2f2c;
+      --ok:#4ade80; --ok-soft:#123324; --warn:#fbbf24; --warn-soft:#33270a;
+      --bad:#f87171; --bad-soft:#3a1714; --chip:#182430;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  a{color:var(--accent)}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 56px}
+  /* Header */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:22px;letter-spacing:-1px;flex:none}
+  .mark span{color:var(--accent)}
+  .brand h1{font-size:19px;margin:0;line-height:1.15}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .who{font-size:13px;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .badge.admin{background:var(--ink);color:var(--bg)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  /* Cards & forms */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:18px}
+  .card h3{margin:0 0 8px;font-size:15px}
+  .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+  label:first-of-type{margin-top:0}
+  input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="url"],textarea,select{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+  textarea{min-height:74px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .btn{appearance:none;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:var(--bad);color:#fff}
+  .btn.okbtn{background:var(--ok);color:#fff}
+  .btn.small{padding:7px 13px;font-size:13.5px;min-height:38px;border-radius:9px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+  @media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+  /* Auth layout */
+  .authgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+  @media (max-width:820px){.authgrid{grid-template-columns:1fr}}
+  .switchline{font-size:14px;color:var(--muted);margin-top:14px}
+  .switchline button{background:none;border:0;color:var(--accent);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px;min-height:36px}
+  .steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+  .steps li{margin:7px 0}
+  .steps strong{color:var(--ink)}
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .tab{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tab .count{background:var(--bad);color:#fff;border-radius:999px;font-size:11.5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  /* Price rows */
+  .planrow{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .planrow:last-of-type{border-bottom:0}
+  .planrow .pname{font-weight:800;font-size:15px}
+  .planrow .pdesc{color:var(--muted);font-size:12.5px}
+  .money{position:relative}
+  .money::before{content:"$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
+  .money input{padding-left:24px}
+  /* Image editors */
+  .imgrow{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:start;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .imgrow:last-of-type{border-bottom:0}
+  .imgrow img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--surface2)}
+  .imgrow .noimg{width:92px;height:92px;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:11.5px;text-align:center;padding:6px;background:var(--surface2)}
+  /* Lists */
+  .person{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+  .person:last-child{border-bottom:0}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:900;flex:none;text-transform:uppercase}
+  .person .main{flex:1;min-width:0}
+  .person .nm{font-weight:800}
+  .person .em{color:var(--muted);font-size:13.5px;word-break:break-all}
+  .person .msg{font-size:14px;margin-top:4px;white-space:pre-wrap}
+  .person .when{color:var(--muted);font-size:12px;margin-top:3px}
+  .person .acts{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+  @media (max-width:640px){.person{flex-wrap:wrap}.person .acts{width:100%;padding-left:54px}}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14.5px}
+  /* Toast + alerts */
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;font-size:14.5px;max-width:min(92vw,520px);text-align:center;transition:transform .25s ease;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  .alert{border-radius:12px;padding:13px 15px;font-size:14px;margin:0 0 14px;display:none}
+  .alert.show{display:block}
+  .alert.err{background:var(--bad-soft);color:var(--bad)}
+  .alert.good{background:var(--ok-soft);color:var(--ok)}
+  .alert.warnbox{background:var(--warn-soft);color:var(--warn)}
+  .hidden{display:none !important}
+  .centerbox{text-align:center;padding:44px 16px}
+  .spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);margin:0 auto 14px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.spinner{animation:none}.btn:active{transform:none}#toast{transition:none}}
+  .foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  .savebar{position:sticky;bottom:12px;display:flex;gap:10px;justify-content:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:14px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">S<span>.</span></div>
+      <div>
+        <h1>Panel Admin — Sibaja Tech</h1>
+        <p>Página externa de administración · Precios, imágenes y accesos</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge warn hidden" id="emailjsBadge">Avisos por correo: pendientes de configurar</span>
+      <span class="who hidden" id="whoLabel"></span>
+      <span class="badge admin hidden" id="roleBadge"></span>
+      <button class="btn secondary small hidden" id="logoutBtn" type="button">Salir</button>
+    </div>
+  </header>
+
+  <!-- CARGANDO -->
+  <section id="viewLoading" class="card centerbox">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin:0;color:var(--muted)">Conectando con Sibaja Tech…</p>
+  </section>
+
+  <!-- ACCESO / SOLICITUD -->
+  <section id="viewAuth" class="hidden">
+    <div class="authgrid">
+      <div class="card">
+        <h2 id="authTitle">Entrar al panel</h2>
+        <p class="hint" id="authHint">Entra con tu correo y contraseña. Solo entran el correo de la empresa y las personas que Marvin autorice.</p>
+        <div class="alert err" id="authError" role="alert"></div>
+        <div class="alert good" id="authOk" role="status"></div>
+
+        <form id="loginForm" novalidate>
+          <label for="loginEmail">Correo</label>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="tucorreo@ejemplo.com" required />
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" autocomplete="current-password" placeholder="Tu contraseña" required />
+          <div class="btnrow">
+            <button class="btn" type="submit" id="loginBtn">Entrar</button>
+          </div>
+          <p class="switchline">¿Todavía no tienes cuenta? <button type="button" id="showRegister">Crear mi cuenta</button></p>
+        </form>
+
+        <form id="registerForm" class="hidden" novalidate>
+          <label for="regName">Tu nombre</label>
+          <input type="text" id="regName" autocomplete="name" placeholder="Ej. Juan Pérez" required />
+          <label for="regEmail">Correo</label>
+          <input type="email" id="regEmail" autocomplete="email" placeholder="tucorreo@ejemplo.com" required />
+          <label for="regPass">Contraseña (mínimo 6 caracteres)</label>
+          <input type="password" id="regPass" autocomplete="new-password" placeholder="Crea una contraseña" required />
+          <div class="btnrow">
+            <button class="btn" type="submit" id="registerBtn">Crear cuenta</button>
+          </div>
+          <p class="hint" style="margin-top:12px">Crear la cuenta <strong>no</strong> te da acceso directo: después pide tu autorización con el formulario de la derecha y Marvin la aprueba desde este mismo panel.</p>
+          <p class="switchline">¿Ya tienes cuenta? <button type="button" id="showLogin">Entrar</button></p>
+        </form>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Solicitar acceso</h2>
+          <p class="hint">¿Eres parte del equipo? Manda tu solicitud. Queda guardada en el panel y también le llega el aviso por correo a Marvin a <strong>carlos2006.sibaja@gmail.com</strong> para que él decida quién entra.</p>
+          <div class="alert err" id="solError" role="alert"></div>
+          <div class="alert good" id="solOk" role="status"></div>
+          <form id="solForm" novalidate>
+            <label for="solName">Tu nombre</label>
+            <input type="text" id="solName" placeholder="Ej. Juan Pérez" required />
+            <label for="solEmail">Tu correo (el mismo de tu cuenta)</label>
+            <input type="email" id="solEmail" placeholder="tucorreo@ejemplo.com" required />
+            <label for="solMsg">Mensaje para Marvin (opcional)</label>
+            <textarea id="solMsg" placeholder="Ej. Soy del equipo, voy a ayudar con los precios de la página."></textarea>
+            <div class="btnrow">
+              <button class="btn" type="submit" id="solBtn">Enviar solicitud</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>¿Cómo funciona el acceso?</h3>
+          <ol class="steps">
+            <li>Creas tu cuenta con tu correo y contraseña.</li>
+            <li>Mandas tu <strong>solicitud de acceso</strong>.</li>
+            <li><strong>Marvin</strong> entra con el correo de la empresa (<strong>sibajatech@gmail.com</strong>), ve la solicitud en este panel y la <strong>aprueba o la rechaza</strong>.</li>
+            <li>Si te aprueba, ya puedes entrar y editar. Si un día sales del equipo, Marvin te <strong>quita el acceso</strong> desde aquí.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIN AUTORIZACIÓN TODAVÍA -->
+  <section id="viewPending" class="hidden">
+    <div class="card centerbox" style="text-align:left">
+      <h2>Tu cuenta todavía no tiene acceso al editor</h2>
+      <p class="hint" style="font-size:14.5px">Ya entraste con tu correo, pero para editar precios e imágenes necesitas que Marvin te autorice. Si ya mandaste tu solicitud, solo falta que la apruebe desde su cuenta de empresa.</p>
+      <div class="alert warnbox show">Si Marvin <strong>ya te dijo que te autorizó</strong>, entra al editor con el botón de abajo: al guardar un cambio, el sistema confirma tu permiso. Si aún no te autoriza, el guardado será rechazado y verás el aviso.</div>
+      <div class="btnrow">
+        <button class="btn" type="button" id="enterEditorBtn">Entrar al editor</button>
+        <button class="btn secondary" type="button" id="pendingSolBtn">Enviar / reenviar mi solicitud</button>
+      </div>
+      <p class="hint" id="pendingSolStatus" style="margin-top:12px"></p>
+    </div>
+  </section>
+
+  <!-- PANEL -->
+  <section id="viewPanel" class="hidden">
+    <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+      <button class="tab" role="tab" id="tabBtnEditor" aria-selected="true" type="button">Precios e imágenes</button>
+      <button class="tab hidden" role="tab" id="tabBtnSol" aria-selected="false" type="button">Solicitudes<span class="count hidden" id="solCount">0</span></button>
+      <button class="tab hidden" role="tab" id="tabBtnTeam" aria-selected="false" type="button">Equipo autorizado</button>
+    </nav>
+
+    <!-- EDITOR -->
+    <div id="tabEditor">
+      <div class="alert err" id="saveError" role="alert"></div>
+      <div class="alert good" id="saveOk" role="status"></div>
+
+      <div class="card">
+        <h2>Precios de los planes</h2>
+        <p class="hint">Estos precios se guardan en Firebase (documento <code>config/sitio</code>) y quedan sincronizados para que la página principal los lea. Precios en pesos mexicanos.</p>
+        <div id="plansBox"></div>
+        <div class="grid2" style="margin-top:6px">
+          <div>
+            <label for="fMantMes">Mantenimiento mensual (MXN)</label>
+            <div class="money"><input type="number" id="fMantMes" min="0" step="1" /></div>
+          </div>
+          <div>
+            <label for="fMantAnio">Mantenimiento anual (MXN)</label>
+            <div class="money"><input type="number" id="fMantAnio" min="0" step="1" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Promoción</h2>
+        <div class="grid2">
+          <div>
+            <label for="fPromoActiva">¿Promoción activa?</label>
+            <select id="fPromoActiva">
+              <option value="no">No — precios normales</option>
+              <option value="si">Sí — aplicar descuento</option>
+            </select>
+          </div>
+          <div>
+            <label for="fPromoPct">Descuento (%)</label>
+            <input type="number" id="fPromoPct" min="0" max="90" step="1" />
+          </div>
+        </div>
+        <label for="fPromoTexto">Texto de la promoción</label>
+        <input type="text" id="fPromoTexto" placeholder="Ej. Black Friday — 20% de descuento hasta el 7 de diciembre" />
+        <label for="fPromoFin">Termina el (texto o fecha)</label>
+        <input type="text" id="fPromoFin" placeholder="Ej. 7 de diciembre, 11:59 p.m." />
+      </div>
+
+      <div class="card">
+        <h2>Textos y contacto de la página</h2>
+        <label for="fTitulo">Título principal</label>
+        <input type="text" id="fTitulo" placeholder="Ej. Haz crecer tu negocio con tu propia página web" />
+        <label for="fSubtitulo">Subtítulo</label>
+        <textarea id="fSubtitulo" placeholder="Texto corto que va debajo del título principal"></textarea>
+        <div class="grid2">
+          <div>
+            <label for="fWhatsapp">WhatsApp de Sibaja Tech (solo números, con lada)</label>
+            <input type="text" id="fWhatsapp" inputmode="numeric" placeholder="Ej. 525665359955" />
+          </div>
+          <div>
+            <label for="fHorario">Horario de atención</label>
+            <input type="text" id="fHorario" placeholder="Ej. 3:00 p.m. a 8:00 p.m." />
+          </div>
+        </div>
+        <label for="fCorreoPublico">Correo público de la empresa</label>
+        <input type="email" id="fCorreoPublico" placeholder="sibajatech@gmail.com" />
+      </div>
+
+      <div class="card">
+        <h2>Imágenes</h2>
+        <p class="hint">Pega el enlace (URL) de cada imagen y guarda. La vista previa se actualiza al pegar el enlace. Cuando la página principal lea esta configuración, usará estas imágenes.</p>
+        <div id="imagesBox"></div>
+      </div>
+
+      <div class="savebar">
+        <span class="hint" id="lastSaved" style="margin:0;align-self:center"></span>
+        <button class="btn secondary" type="button" id="reloadCfgBtn">Recargar</button>
+        <button class="btn" type="button" id="saveBtn">Guardar cambios</button>
+      </div>
+    </div>
+
+    <!-- SOLICITUDES (solo admin) -->
+    <div id="tabSol" class="hidden">
+      <div class="card">
+        <h2>Solicitudes de acceso</h2>
+        <p class="hint">Estas personas pidieron entrar al panel. Al <strong>aprobar</strong>, su correo queda en la lista de autorizados y ya podrá editar. Al <strong>rechazar</strong>, la solicitud se borra y no tendrá acceso.</p>
+        <div class="alert err" id="solAdminError" role="alert"></div>
+        <div id="solList"><p class="empty">Cargando solicitudes…</p></div>
+      </div>
+    </div>
+
+    <!-- EQUIPO (solo admin) -->
+    <div id="tabTeam" class="hidden">
+      <div class="card">
+        <h2>Equipo autorizado</h2>
+        <p class="hint">Correos que hoy pueden entrar y editar el panel (además de ti, con <strong>sibajatech@gmail.com</strong>). Si alguien sale del equipo, quítale el acceso aquí y ya no podrá guardar cambios.</p>
+        <div class="alert err" id="teamError" role="alert"></div>
+        <div id="teamList"><p class="empty">Cargando equipo…</p></div>
+        <h3 style="margin-top:20px">Agregar a alguien directamente</h3>
+        <div class="grid2">
+          <div>
+            <label for="addName">Nombre</label>
+            <input type="text" id="addName" placeholder="Ej. Juan Pérez" />
+          </div>
+          <div>
+            <label for="addEmail">Correo (debe ser el de su cuenta)</label>
+            <input type="email" id="addEmail" placeholder="tucorreo@ejemplo.com" />
+          </div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" type="button" id="addTeamBtn">Autorizar correo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Panel externo de Sibaja Tech · El acceso lo controla el administrador con la cuenta de empresa sibajatech@gmail.com · Los avisos de nuevas solicitudes se envían a carlos2006.sibaja@gmail.com.</p>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+/* ================================================================
+   CONFIGURACIÓN EMAILJS — cuenta conectada al Gmail
+   carlos2006.sibaja@gmail.com. Con estos 3 datos, cada solicitud
+   de acceso manda el correo de aviso además de guardarse en
+   Firestore y verse en este panel.
+   ================================================================ */
+var EMAILJS_CONFIG = {
+  publicKey:  "Nr4x9I2Y2WBrtWEcE",
+  serviceId:  "service_v6zocbh",
+  templateId: "template_k8yprqh"
+};
+var CORREO_AVISO   = "carlos2006.sibaja@gmail.com"; // a este correo llegan los avisos (personal de Marvin)
+var CORREO_EMPRESA = "sibajatech@gmail.com";        // cuenta administradora: aprueba, rechaza y quita accesos
+
+/* ===== Firebase — proyecto sibaja-tech ===== */
+var firebaseConfig = {
+  apiKey: "AIzaSyA93E-VzfbdQkNUc_9PGmXdau48DYQexE4",
+  authDomain: "sibaja-tech.firebaseapp.com",
+  projectId: "sibaja-tech",
+  storageBucket: "sibaja-tech.firebasestorage.app",
+  messagingSenderId: "76396381836",
+  appId: "1:76396381836:web:3a4a5799a2a423371c1da9",
+  measurementId: "G-3S2L99257V"
+};
+
+var auth = null, db = null, currentUser = null, isAdmin = false;
+var unsubConfig = null, unsubSol = null, unsubTeam = null;
+var confirmState = {}; // confirmaciones en línea, dentro de la propia página
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+}
+function showAlert(id, msg){ var el = $(id); el.textContent = msg || ""; el.classList.toggle("show", !!msg); }
+function emailjsReady(){ return !!(EMAILJS_CONFIG.publicKey && EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && window.emailjs); }
+function fmtFecha(ts){
+  try{
+    var d = ts && ts.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
+    if(!d || isNaN(d.getTime())) return "";
+    return d.toLocaleString("es-MX", { day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit" });
+  }catch(e){ return ""; }
+}
+function authErrorMsg(code){
+  var map = {
+    "auth/invalid-email": "Ese correo no se ve válido. Revísalo e intenta de nuevo.",
+    "auth/user-not-found": "No hay una cuenta con ese correo. Primero crea tu cuenta.",
+    "auth/wrong-password": "Contraseña incorrecta. Intenta de nuevo.",
+    "auth/invalid-credential": "Correo o contraseña incorrectos. Revísalos e intenta de nuevo.",
+    "auth/email-already-in-use": "Ese correo ya tiene cuenta. Mejor entra con tu contraseña.",
+    "auth/weak-password": "La contraseña es muy corta: usa al menos 6 caracteres.",
+    "auth/too-many-requests": "Demasiados intentos. Espera un momento e intenta de nuevo.",
+    "auth/network-request-failed": "No hubo conexión. Revisa tu internet e intenta de nuevo.",
+    "auth/operation-not-allowed": "Falta activar el acceso con correo y contraseña en Firebase (Authentication)."
+  };
+  return map[code] || "Algo salió mal (" + (code || "error") + "). Intenta de nuevo.";
+}
+
+/* ===== Valores actuales de la página (se usan solo si config/sitio aún no existe) ===== */
+var PLANES = [
+  { id:"mini",     nombre:"Plan Mini",     desc:"Una sección · botón de WhatsApp · diseño para celular · código QR · 1 mes de mantenimiento", def:399 },
+  { id:"landing",  nombre:"Plan Landing",  desc:"Una sección · botón de WhatsApp · diseño para celular · servidor incluido · 2 meses de mantenimiento", def:799 },
+  { id:"negocio",  nombre:"Plan Negocio",  desc:"Varias secciones (inicio, servicios, galería, ubicación y contacto) · servidor · 4 meses de mantenimiento", def:1499 },
+  { id:"tienda",   nombre:"Plan Tienda",   desc:"Catálogo · carrito · pedidos por WhatsApp · servidor · 6 meses de mantenimiento", def:2999 },
+  { id:"completo", nombre:"Plan Completo", desc:"Página o tienda completa · diseño personalizado con tus colores y logo · servidor · 12 meses de mantenimiento", def:6999 }
+];
+var IMAGENES = [
+  { id:"logo",    nombre:"Logo de Sibaja Tech", desc:"El logo que se muestra en la página principal." },
+  { id:"portada", nombre:"Imagen de portada",   desc:"La imagen grande de la parte de arriba de la página." },
+  { id:"galeria1",nombre:"Imagen de galería 1", desc:"Primera imagen de la galería / ejemplos de trabajo." },
+  { id:"galeria2",nombre:"Imagen de galería 2", desc:"Segunda imagen de la galería / ejemplos de trabajo." },
+  { id:"galeria3",nombre:"Imagen de galería 3", desc:"Tercera imagen de la galería / ejemplos de trabajo." }
+];
+
+function buildEditor(){
+  var ph = "";
+  PLANES.forEach(function(p){
+    ph += '<div class="planrow"><div><div class="pname">' + esc(p.nombre) + '</div><div class="pdesc">' + esc(p.desc) + '</div></div>' +
+          '<div class="money"><input type="number" min="0" step="1" id="price_' + p.id + '" value="' + p.def + '" aria-label="Precio ' + esc(p.nombre) + '" /></div></div>';
+  });
+  $("plansBox").innerHTML = ph;
+
+  var ih = "";
+  IMAGENES.forEach(function(im){
+    ih += '<div class="imgrow"><div id="prevwrap_' + im.id + '"><div class="noimg">Sin imagen</div></div>' +
+          '<div><label for="img_' + im.id + '" style="margin-top:0">' + esc(im.nombre) + '</label>' +
+          '<input type="url" id="img_' + im.id + '" placeholder="https://… pega aquí el enlace de la imagen" />' +
+          '<p class="hint" style="margin:5px 0 0">' + esc(im.desc) + '</p></div></div>';
+  });
+  $("imagesBox").innerHTML = ih;
+  IMAGENES.forEach(function(im){
+    $("img_" + im.id).addEventListener("input", function(){ updatePreview(im.id); });
+  });
+}
+function updatePreview(id){
+  var url = $("img_" + id).value.trim();
+  var w = $("prevwrap_" + id);
+  if(url){
+    w.innerHTML = '<img src="' + esc(url) + '" alt="Vista previa" onerror="this.parentNode.innerHTML=\'<div class=&quot;noimg&quot;>No cargó la imagen</div>\'" />';
+  } else {
+    w.innerHTML = '<div class="noimg">Sin imagen</div>';
+  }
+}
+function fillEditor(d){
+  d = d || {};
+  var precios = d.precios || {};
+  PLANES.forEach(function(p){
+    var v = precios[p.id];
+    $("price_" + p.id).value = (v === undefined || v === null || v === "") ? p.def : v;
+  });
+  $("fMantMes").value  = d.mantenimientoMes  != null ? d.mantenimientoMes  : 199;
+  $("fMantAnio").value = d.mantenimientoAnio != null ? d.mantenimientoAnio : 1999;
+  $("fPromoActiva").value = d.promoActiva ? "si" : "no";
+  $("fPromoPct").value = d.promoPct != null ? d.promoPct : 0;
+  $("fPromoTexto").value = d.promoTexto || "";
+  $("fPromoFin").value = d.promoFin || "";
+  $("fTitulo").value = d.titulo || "";
+  $("fSubtitulo").value = d.subtitulo || "";
+  $("fWhatsapp").value = d.whatsapp || "525665359955";
+  $("fHorario").value = d.horario || "3:00 p.m. a 8:00 p.m.";
+  $("fCorreoPublico").value = d.correoPublico || CORREO_EMPRESA;
+  var imgs = d.imagenes || {};
+  IMAGENES.forEach(function(im){
+    $("img_" + im.id).value = imgs[im.id] || "";
+    updatePreview(im.id);
+  });
+  if(d.actualizadoEn) $("lastSaved").textContent = "Último guardado: " + fmtFecha(d.actualizadoEn) + (d.actualizadoPor ? " · por " + d.actualizadoPor : "");
+}
+function collectEditor(){
+  var precios = {}, imgs = {};
+  PLANES.forEach(function(p){ precios[p.id] = Number($("price_" + p.id).value) || 0; });
+  IMAGENES.forEach(function(im){ imgs[im.id] = $("img_" + im.id).value.trim(); });
+  return {
+    precios: precios,
+    mantenimientoMes: Number($("fMantMes").value) || 0,
+    mantenimientoAnio: Number($("fMantAnio").value) || 0,
+    promoActiva: $("fPromoActiva").value === "si",
+    promoPct: Number($("fPromoPct").value) || 0,
+    promoTexto: $("fPromoTexto").value.trim(),
+    promoFin: $("fPromoFin").value.trim(),
+    titulo: $("fTitulo").value.trim(),
+    subtitulo: $("fSubtitulo").value.trim(),
+    whatsapp: $("fWhatsapp").value.replace(/\D/g, ""),
+    horario: $("fHorario").value.trim(),
+    correoPublico: $("fCorreoPublico").value.trim(),
+    imagenes: imgs,
+    actualizadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+    actualizadoPor: currentUser ? currentUser.email : ""
+  };
+}
+
+/* ===== Vistas ===== */
+function showView(name){
+  ["viewLoading","viewAuth","viewPending","viewPanel"].forEach(function(v){ $(v).classList.toggle("hidden", v !== name); });
+  var logged = !!currentUser;
+  $("logoutBtn").classList.toggle("hidden", !logged);
+  $("whoLabel").classList.toggle("hidden", !logged);
+  $("roleBadge").classList.toggle("hidden", !logged);
+  if(logged){
+    $("whoLabel").textContent = currentUser.email;
+    $("roleBadge").textContent = isAdmin ? "Administrador" : "Equipo";
+    $("roleBadge").classList.toggle("admin", isAdmin);
+  }
+}
+function showTab(name){
+  ["Editor","Sol","Team"].forEach(function(t){
+    $("tab" + t).classList.toggle("hidden", t !== name);
+    $("tabBtn" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+  });
+}
+
+/* ===== Suscripciones ===== */
+function subscribeConfig(){
+  if(unsubConfig) return;
+  unsubConfig = db.collection("config").doc("sitio").onSnapshot(function(snap){
+    fillEditor(snap.exists ? snap.data() : {});
+  }, function(err){
+    showAlert("saveError", "No se pudo leer la configuración: " + err.message);
+  });
+}
+function subscribeAdmin(){
+  if(!isAdmin) return;
+  if(!unsubSol){
+    unsubSol = db.collection("solicitudes").orderBy("fecha","desc").onSnapshot(function(snap){
+      renderSolicitudes(snap);
+    }, function(err){ showAlert("solAdminError", "No se pudieron leer las solicitudes: " + err.message); });
+  }
+  if(!unsubTeam){
+    unsubTeam = db.collection("autorizados").onSnapshot(function(snap){
+      renderTeam(snap);
+    }, function(err){ showAlert("teamError", "No se pudo leer el equipo: " + err.message); });
+  }
+}
+
+/* ===== Solicitudes: render + acciones (admin) ===== */
+function renderSolicitudes(snap){
+  var box = $("solList");
+  var pendientes = 0;
+  if(snap.empty){ box.innerHTML = '<p class="empty">No hay solicitudes por ahora. Cuando alguien pida acceso, aparecerá aquí.</p>'; }
+  else{
+    var html = "";
+    snap.forEach(function(doc){
+      var d = doc.data(); pendientes++;
+      var ini = (d.nombre || d.correo || "?").trim().charAt(0) || "?";
+      html += '<div class="person"><div class="avatar">' + esc(ini) + '</div><div class="main">' +
+        '<div class="nm">' + esc(d.nombre || "Sin nombre") + '</div>' +
+        '<div class="em">' + esc(d.correo || "") + '</div>' +
+        (d.mensaje ? '<div class="msg">' + esc(d.mensaje) + '</div>' : "") +
+        '<div class="when">' + esc(fmtFecha(d.fecha)) + '</div></div>' +
+        '<div class="acts" id="acts_' + doc.id + '">' +
+          '<button class="btn okbtn small" type="button" data-aprobar="' + doc.id + '">Aprobar</button>' +
+          '<button class="btn danger small" type="button" data-rechazar="' + doc.id + '">Rechazar</button>' +
+        '</div></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll("[data-aprobar]").forEach(function(b){ b.addEventListener("click", function(){ aprobarSolicitud(b.getAttribute("data-aprobar")); }); });
+    box.querySelectorAll("[data-rechazar]").forEach(function(b){ b.addEventListener("click", function(){ rechazarSolicitud(b.getAttribute("data-rechazar"), b); }); });
+  }
+  var c = $("solCount");
+  c.textContent = pendientes; c.classList.toggle("hidden", pendientes === 0);
+}
+function aprobarSolicitud(id){
+  db.collection("solicitudes").doc(id).get().then(function(snap){
+    if(!snap.exists) return;
+    var d = snap.data();
+    var correo = (d.correo || "").toLowerCase().trim();
+    if(!correo) throw new Error("La solicitud no trae correo.");
+    return db.collection("autorizados").doc(correo).set({
+      correo: correo, nombre: d.nombre || "",
+      aprobadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+      aprobadoPor: currentUser.email
+    }).then(function(){
+      return db.collection("solicitudes").doc(id).delete();
+    });
+  }).then(function(){ toast("Acceso aprobado. Ya puede entrar y editar."); })
+    .catch(function(err){ showAlert("solAdminError", "No se pudo aprobar: " + err.message); });
+}
+function rechazarSolicitud(id, btn){
+  if(!confirmState["rej_" + id]){
+    confirmState["rej_" + id] = true;
+    btn.textContent = "¿Seguro? Toca otra vez";
+    setTimeout(function(){ confirmState["rej_" + id] = false; btn.textContent = "Rechazar"; }, 3500);
+    return;
+  }
+  db.collection("solicitudes").doc(id).delete()
+    .then(function(){ toast("Solicitud rechazada y borrada."); })
+    .catch(function(err){ showAlert("solAdminError", "No se pudo rechazar: " + err.message); });
+}
+
+/* ===== Equipo: render + acciones (admin) ===== */
+function renderTeam(snap){
+  var box = $("teamList");
+  if(snap.empty){ box.innerHTML = '<p class="empty">Todavía no hay nadie autorizado. Aprueba una solicitud o agrega un correo abajo.</p>'; return; }
+  var html = "";
+  snap.forEach(function(doc){
+    var d = doc.data();
+    var correo = d.correo || doc.id;
+    var ini = (d.nombre || correo).trim().charAt(0) || "?";
+    html += '<div class="person"><div class="avatar">' + esc(ini) + '</div><div class="main">' +
+      '<div class="nm">' + esc(d.nombre || "Sin nombre") + '</div>' +
+      '<div class="em">' + esc(correo) + '</div>' +
+      '<div class="when">' + (d.aprobadoEn ? "Autorizado: " + esc(fmtFecha(d.aprobadoEn)) : "") + '</div></div>' +
+      '<div class="acts"><button class="btn danger small" type="button" data-quitar="' + esc(doc.id) + '">Quitar acceso</button></div></div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("[data-quitar]").forEach(function(b){
+    b.addEventListener("click", function(){ quitarAcceso(b.getAttribute("data-quitar"), b); });
+  });
+}
+function quitarAcceso(correo, btn){
+  if(!confirmState["q_" + correo]){
+    confirmState["q_" + correo] = true;
+    btn.textContent = "¿Seguro? Toca otra vez";
+    setTimeout(function(){ confirmState["q_" + correo] = false; btn.textContent = "Quitar acceso"; }, 3500);
+    return;
+  }
+  db.collection("autorizados").doc(correo).delete()
+    .then(function(){ toast("Acceso quitado a " + correo + "."); })
+    .catch(function(err){ showAlert("teamError", "No se pudo quitar el acceso: " + err.message); });
+}
+
+/* ===== Enviar solicitud (público) ===== */
+function enviarSolicitud(nombre, correo, mensaje){
+  return db.collection("solicitudes").add({
+    nombre: nombre, correo: correo.toLowerCase().trim(), mensaje: mensaje || "",
+    estado: "pendiente",
+    fecha: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    if(emailjsReady()){
+      try{
+        emailjs.init(EMAILJS_CONFIG.publicKey);
+        return emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
+          to_email: CORREO_AVISO,
+          from_name: nombre,
+          from_email: correo,
+          reply_to: correo,
+          message: (mensaje || "Sin mensaje") + "\n\nAprueba o rechaza esta solicitud entrando al Panel Admin de Sibaja Tech con la cuenta sibajatech@gmail.com."
+        }).then(function(){ return "correo"; }).catch(function(){ return "guardada"; });
+      }catch(e){ return "guardada"; }
+    }
+    return "guardada";
+  });
+}
+
+/* ===== Arranque ===== */
+document.addEventListener("DOMContentLoaded", function(){
+  buildEditor();
+  $("emailjsBadge").classList.toggle("hidden", emailjsReady());
+
+  try{
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+  }catch(e){
+    $("viewLoading").innerHTML = '<p style="color:var(--bad);font-weight:700">No se pudo conectar con Firebase. Revisa tu conexión e intenta de nuevo.</p>';
+    return;
+  }
+
+  /* Tabs */
+  $("tabBtnEditor").addEventListener("click", function(){ showTab("Editor"); });
+  $("tabBtnSol").addEventListener("click", function(){ showTab("Sol"); });
+  $("tabBtnTeam").addEventListener("click", function(){ showTab("Team"); });
+
+  /* Cambiar entre entrar / crear cuenta */
+  $("showRegister").addEventListener("click", function(){
+    $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden");
+    $("authTitle").textContent = "Crear mi cuenta"; showAlert("authError",""); showAlert("authOk","");
+  });
+  $("showLogin").addEventListener("click", function(){
+    $("registerForm").classList.add("hidden"); $("loginForm").classList.remove("hidden");
+    $("authTitle").textContent = "Entrar al panel"; showAlert("authError",""); showAlert("authOk","");
+  });
+
+  /* Entrar */
+  $("loginForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); showAlert("authError",""); showAlert("authOk","");
+    var email = $("loginEmail").value.trim(), pass = $("loginPass").value;
+    if(!email || !pass){ showAlert("authError","Escribe tu correo y tu contraseña."); return; }
+    $("loginBtn").disabled = true;
+    auth.signInWithEmailAndPassword(email, pass)
+      .catch(function(err){ showAlert("authError", authErrorMsg(err.code)); })
+      .then(function(){ $("loginBtn").disabled = false; });
+  });
+
+  /* Crear cuenta */
+  $("registerForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); showAlert("authError",""); showAlert("authOk","");
+    var nombre = $("regName").value.trim(), email = $("regEmail").value.trim(), pass = $("regPass").value;
+    if(!nombre || !email || !pass){ showAlert("authError","Completa nombre, correo y contraseña."); return; }
+    $("registerBtn").disabled = true;
+    auth.createUserWithEmailAndPassword(email, pass)
+      .then(function(cred){ return cred.user.updateProfile({ displayName: nombre }); })
+      .then(function(){
+        $("solName").value = nombre; $("solEmail").value = email;
+        showAlert("authOk","Cuenta creada. Ahora manda tu solicitud de acceso con el formulario de Solicitar acceso para que Marvin te apruebe.");
+      })
+      .catch(function(err){ showAlert("authError", authErrorMsg(err.code)); })
+      .then(function(){ $("registerBtn").disabled = false; });
+  });
+
+  /* Solicitar acceso (formulario público) */
+  $("solForm").addEventListener("submit", function(ev){
+    ev.preventDefault(); showAlert("solError",""); showAlert("solOk","");
+    var nombre = $("solName").value.trim(), correo = $("solEmail").value.trim(), msg = $("solMsg").value.trim();
+    if(!nombre || !correo){ showAlert("solError","Escribe tu nombre y tu correo."); return; }
+    $("solBtn").disabled = true;
+    enviarSolicitud(nombre, correo, msg)
+      .then(function(res){
+        $("solForm").reset();
+        showAlert("solOk", res === "correo"
+          ? "Solicitud enviada. Le llegó el aviso a Marvin y quedó guardada en el panel. Cuando te apruebe, ya podrás entrar a editar."
+          : "Solicitud guardada en el panel. Cuando Marvin entre con su cuenta de empresa la verá y decidirá si te aprueba.");
+      })
+      .catch(function(err){ showAlert("solError","No se pudo guardar la solicitud: " + err.message); })
+      .then(function(){ $("solBtn").disabled = false; });
+  });
+
+  /* Vista pendiente: botones */
+  $("enterEditorBtn").addEventListener("click", function(){
+    showView("viewPanel"); showTab("Editor"); subscribeConfig();
+  });
+  $("pendingSolBtn").addEventListener("click", function(){
+    if(!currentUser) return;
+    $("pendingSolBtn").disabled = true;
+    enviarSolicitud(currentUser.displayName || "", currentUser.email, "Solicitud desde mi cuenta ya registrada.")
+      .then(function(){ $("pendingSolStatus").textContent = "Solicitud enviada. Espera a que Marvin la apruebe en su panel."; })
+      .catch(function(err){ $("pendingSolStatus").textContent = "No se pudo enviar: " + err.message; })
+      .then(function(){ $("pendingSolBtn").disabled = false; });
+  });
+
+  /* Guardar configuración */
+  $("saveBtn").addEventListener("click", function(){
+    showAlert("saveError",""); showAlert("saveOk","");
+    $("saveBtn").disabled = true;
+    db.collection("config").doc("sitio").set(collectEditor(), { merge:true })
+      .then(function(){ showAlert("saveOk","Cambios guardados en Firebase. Ya quedaron sincronizados."); toast("Cambios guardados."); })
+      .catch(function(err){
+        if(err.code === "permission-denied"){
+          showAlert("saveError","Guardado rechazado: tu correo todavía no está autorizado. Pide a Marvin que apruebe tu solicitud desde su cuenta de empresa (sibajatech@gmail.com).");
+        } else {
+          showAlert("saveError","No se pudo guardar: " + err.message);
+        }
+      })
+      .then(function(){ $("saveBtn").disabled = false; });
+  });
+  $("reloadCfgBtn").addEventListener("click", function(){
+    db.collection("config").doc("sitio").get()
+      .then(function(snap){ fillEditor(snap.exists ? snap.data() : {}); toast("Configuración recargada."); })
+      .catch(function(err){ showAlert("saveError","No se pudo recargar: " + err.message); });
+  });
+
+  /* Agregar autorizado directo (admin) */
+  $("addTeamBtn").addEventListener("click", function(){
+    showAlert("teamError","");
+    var nombre = $("addName").value.trim(), correo = $("addEmail").value.trim().toLowerCase();
+    if(!correo){ showAlert("teamError","Escribe el correo a autorizar."); return; }
+    $("addTeamBtn").disabled = true;
+    db.collection("autorizados").doc(correo).set({
+      correo: correo, nombre: nombre,
+      aprobadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+      aprobadoPor: currentUser.email
+    }).then(function(){ $("addName").value = ""; $("addEmail").value = ""; toast("Correo autorizado: " + correo); })
+      .catch(function(err){ showAlert("teamError","No se pudo autorizar: " + err.message); })
+      .then(function(){ $("addTeamBtn").disabled = false; });
+  });
+
+  /* Salir */
+  $("logoutBtn").addEventListener("click", function(){ auth.signOut(); });
+
+  /* Estado de sesión */
+  auth.onAuthStateChanged(function(user){
+    currentUser = user || null;
+    isAdmin = !!(user && (user.email || "").toLowerCase() === CORREO_EMPRESA);
+    if(unsubSol){ unsubSol(); unsubSol = null; }
+    if(unsubTeam){ unsubTeam(); unsubTeam = null; }
+    if(!user){ showView("viewAuth"); return; }
+    $("tabBtnSol").classList.toggle("hidden", !isAdmin);
+    $("tabBtnTeam").classList.toggle("hidden", !isAdmin);
+    if(isAdmin){
+      showView("viewPanel"); showTab("Editor");
+      subscribeConfig(); subscribeAdmin();
+    } else {
+      showView("viewPending");
+    }
+  });
+});
+</script>
+</body>
+</html>
