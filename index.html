@@ -146,6 +146,17 @@
   .shieldicon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent-soft),var(--surface2));border:1px solid var(--line);color:var(--accent);display:grid;place-items:center;margin-bottom:14px}
   .shieldicon svg{width:28px;height:28px}
   .steps li::marker{color:var(--accent);font-weight:800}
+  /* Niveles de acceso: tú los controlas desde el panel */
+  .rolebadge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .rolebadge.supremo{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink)}
+  .rolebadge.editor{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+  .rolebadge.dueno{background:#f59e0b;color:#231400}
+  .levelbox{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:13px;padding:15px 16px;margin-bottom:16px}
+  .levelbox h3{margin:0 0 6px;font-size:15.5px;color:var(--accent)}
+  .levelbox p{margin:0;font-size:14px;color:var(--ink)}
+  details.rulesbox{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:13px 15px;margin-top:16px}
+  details.rulesbox summary{cursor:pointer;font-weight:800;font-size:14.5px;min-height:2.25rem}
+  details.rulesbox textarea{margin-top:10px;min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -187,7 +198,7 @@
     <div class="authgrid">
       <div class="card">
         <h2 id="authTitle">Entrar al panel</h2>
-        <p class="hint" id="authHint">Entra con tu correo y contraseña. Solo entran el correo de la empresa y las personas que Marvin autorice.</p>
+        <p class="hint" id="authHint">Entra con tu correo y contraseña. Solo entran las personas que Marvin autorice desde este panel, con el nivel que él les dé: editor o supremo.</p>
         <div class="alert err" id="authError" role="alert"></div>
         <div class="alert good" id="authOk" role="status"></div>
 
@@ -244,8 +255,8 @@
           <ol class="steps">
             <li>Creas tu cuenta con tu correo y contraseña.</li>
             <li>Mandas tu <strong>solicitud de acceso</strong>.</li>
-            <li><strong>Marvin</strong> entra con el correo de la empresa (<strong>sibajatech@gmail.com</strong>), ve la solicitud en este panel y la <strong>aprueba o la rechaza</strong>.</li>
-            <li>Si te aprueba, ya puedes entrar y editar. Si un día sales del equipo, Marvin te <strong>quita el acceso</strong> desde aquí.</li>
+            <li><strong>Marvin</strong> (o un administrador supremo que él haya nombrado) ve la solicitud en este panel y la <strong>aprueba o la rechaza</strong>, eligiendo el nivel: <strong>Editor</strong> o <strong>Supremo</strong>.</li>
+            <li>Si te aprueba, ya puedes entrar según tu nivel. Marvin puede <strong>subirte a supremo, bajarte a editor o quitarte el acceso</strong> cuando quiera, desde la pestaña Equipo, sin tocar código.</li>
           </ol>
         </div>
       </div>
@@ -257,7 +268,7 @@
     <div class="card centerbox" style="text-align:left">
       <div class="shieldicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><circle cx="12" cy="10" r="2.4"/><path d="M12 12.4V16"/></svg></div>
       <h2>Tu cuenta todavía no tiene acceso al editor</h2>
-      <p class="hint" style="font-size:14.5px">Ya entraste con tu correo, pero para editar precios e imágenes necesitas que Marvin te autorice. Si ya mandaste tu solicitud, solo falta que la apruebe desde su cuenta de empresa.</p>
+      <p class="hint" style="font-size:14.5px">Ya entraste con tu correo, pero para editar precios e imágenes necesitas que Marvin (o un supremo nombrado por él) te autorice. Si ya mandaste tu solicitud, solo falta que la aprueben desde el panel. En cuanto te autoricen, esta pantalla se abre sola con tu nivel.</p>
       <div class="alert warnbox show">Si Marvin <strong>ya te dijo que te autorizó</strong>, entra al editor con el botón de abajo: al guardar un cambio, el sistema confirma tu permiso. Si aún no te autoriza, el guardado será rechazado y verás el aviso.</div>
       <div class="btnrow">
         <button class="btn" type="button" id="enterEditorBtn">Entrar al editor</button>
@@ -357,20 +368,24 @@
     <div id="tabSol" class="hidden">
       <div class="card">
         <h2>Solicitudes de acceso</h2>
-        <p class="hint">Estas personas pidieron entrar al panel. Al <strong>aprobar</strong>, su correo queda en la lista de autorizados y ya podrá editar. Al <strong>rechazar</strong>, la solicitud se borra y no tendrá acceso.</p>
+        <p class="hint">Estas personas pidieron entrar al panel. Tú eliges con qué nivel entra cada quien: <strong>Aprobar como editor</strong> (solo edita la página) o <strong>Aprobar como supremo</strong> (control total, igual que tú: también aprueba solicitudes y mueve niveles). Al <strong>rechazar</strong>, la solicitud se borra y no tendrá acceso. El nivel se puede cambiar después en la pestaña Equipo.</p>
         <div class="alert err" id="solAdminError" role="alert"></div>
         <div id="solList"><p class="empty">Cargando solicitudes…</p></div>
       </div>
     </div>
 
-    <!-- EQUIPO (solo admin) -->
+    <!-- EQUIPO (solo supremos: el dueño y quien él nombre) -->
     <div id="tabTeam" class="hidden">
       <div class="card">
-        <h2>Equipo autorizado</h2>
-        <p class="hint">Correos que hoy pueden entrar y editar el panel (además de ti, con <strong>sibajatech@gmail.com</strong>). Si alguien sale del equipo, quítale el acceso aquí y ya no podrá guardar cambios.</p>
+        <h2>Equipo y niveles de acceso</h2>
+        <div class="levelbox">
+          <h3>Tú mandas: el acceso ya no está limitado a un solo correo</h3>
+          <p>Desde aquí <strong>tú controlas todo</strong>, sin pedirle nada a nadie y sin tocar código: a cada persona le das el nivel que quieras y se lo puedes cambiar o quitar cuando quieras. <strong>Editor</strong> = solo entra y edita precios, textos e imágenes. <strong>Supremo</strong> = control total como tú: aprueba y rechaza solicitudes, agrega gente, sube o baja niveles y quita accesos.</p>
+        </div>
+        <p class="hint">Tu correo de empresa (<strong>sibajatech@gmail.com</strong>) es el dueño y siempre es supremo; ese no se puede bajar ni quitar, para que nunca pierdas el control. Todos los demás niveles los mueves tú aquí.</p>
         <div class="alert err" id="teamError" role="alert"></div>
         <div id="teamList"><p class="empty">Cargando equipo…</p></div>
-        <h3 style="margin-top:20px">Agregar a alguien directamente</h3>
+        <h3 style="margin-top:20px">Agregar a alguien directamente, con el nivel que tú elijas</h3>
         <div class="grid2">
           <div>
             <label for="addName">Nombre</label>
@@ -381,14 +396,59 @@
             <input type="email" id="addEmail" placeholder="tucorreo@ejemplo.com" />
           </div>
         </div>
+        <label for="addRol">Nivel de acceso</label>
+        <select id="addRol">
+          <option value="editor">Editor — solo edita precios, textos e imágenes</option>
+          <option value="supremo">Supremo — control total: accesos, equipo y niveles, igual que tú</option>
+        </select>
         <div class="btnrow">
-          <button class="btn" type="button" id="addTeamBtn">Autorizar correo</button>
+          <button class="btn" type="button" id="addTeamBtn">Autorizar con este nivel</button>
         </div>
+        <details class="rulesbox">
+          <summary>Para que los supremos que nombres también puedan guardar cambios: reglas de Firebase (una sola vez)</summary>
+          <p class="hint" style="margin-top:10px">El panel ya reconoce a los supremos que nombres aquí. Para que Firebase también les haga caso al guardar, publica <strong>una sola vez</strong> estas reglas en Firebase Console → Firestore Database → Reglas, y reemplaza las anteriores. Después de eso ya no hay que tocarlas nunca: todo el control queda en esta pestaña. Si no las publicas, solo tu correo de empresa podrá guardar cambios de accesos (los supremos verán el panel, pero Firebase les rechazará el guardado).</p>
+          <textarea id="rulesText" readonly aria-label="Reglas de Firestore para administradores supremos">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esEmpresa() {
+      return request.auth != null &amp;&amp; request.auth.token.email == "sibajatech@gmail.com";
+    }
+    function esSupremo() {
+      return esEmpresa() || (
+        request.auth != null &amp;&amp;
+        exists(/databases/$(database)/documents/autorizados/$(request.auth.token.email)) &amp;&amp;
+        get(/databases/$(database)/documents/autorizados/$(request.auth.token.email)).data.rol == "supremo"
+      );
+    }
+    function esAutorizado() {
+      return esSupremo() || (
+        request.auth != null &amp;&amp;
+        exists(/databases/$(database)/documents/autorizados/$(request.auth.token.email))
+      );
+    }
+    match /config/sitio {
+      allow read: if true;
+      allow write: if esAutorizado();
+    }
+    match /solicitudes/{id} {
+      allow create: if true;
+      allow read, update, delete: if esSupremo();
+    }
+    match /autorizados/{correo} {
+      allow read: if esSupremo() || (request.auth != null &amp;&amp; request.auth.token.email == correo);
+      allow write, delete: if esSupremo();
+    }
+  }
+}</textarea>
+          <div class="btnrow">
+            <button class="btn secondary" type="button" id="copyRulesBtn">Copiar reglas</button>
+          </div>
+        </details>
       </div>
     </div>
   </section>
 
-  <p class="foot">Panel externo de Sibaja Tech · El acceso lo controla el administrador con la cuenta de empresa sibajatech@gmail.com · Los avisos de nuevas solicitudes se envían a marvinsibaja82@gmail.com.</p>
+  <p class="foot">Panel externo de Sibaja Tech · El acceso lo controlas tú desde la pestaña Equipo: tú das y quitas los niveles Editor y Supremo, sin límites fijos · Los avisos de nuevas solicitudes se envían a marvinsibaja82@gmail.com.</p>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -423,8 +483,8 @@ var firebaseConfig = {
   measurementId: "G-3S2L99257V"
 };
 
-var auth = null, db = null, currentUser = null, isAdmin = false;
-var unsubConfig = null, unsubSol = null, unsubTeam = null;
+var auth = null, db = null, currentUser = null, isAdmin = false, isAuthorized = false, myRol = "";
+var unsubConfig = null, unsubSol = null, unsubTeam = null, unsubSelf = null;
 var confirmState = {}; // confirmaciones en línea, dentro de la propia página
 
 function $(id){ return document.getElementById(id); }
@@ -636,7 +696,8 @@ function showView(name){
   $("roleBadge").classList.toggle("hidden", !logged);
   if(logged){
     $("whoLabel").textContent = currentUser.email;
-    $("roleBadge").textContent = isAdmin ? "Administrador" : "Equipo";
+    var esDueno = (currentUser.email || "").toLowerCase() === CORREO_EMPRESA;
+    $("roleBadge").textContent = esDueno ? "Dueño · Supremo" : (isAdmin ? "Supremo" : (isAuthorized ? "Editor" : "Sin acceso"));
     $("roleBadge").classList.toggle("admin", isAdmin);
   }
 }
@@ -686,32 +747,40 @@ function renderSolicitudes(snap){
         (d.mensaje ? '<div class="msg">' + esc(d.mensaje) + '</div>' : "") +
         '<div class="when">' + esc(fmtFecha(d.fecha)) + '</div></div>' +
         '<div class="acts" id="acts_' + doc.id + '">' +
-          '<button class="btn okbtn small" type="button" data-aprobar="' + doc.id + '">Aprobar</button>' +
+          '<button class="btn okbtn small" type="button" data-aprobar="' + doc.id + '" data-rol="editor">Aprobar como editor</button>' +
+          '<button class="btn small" type="button" data-aprobar="' + doc.id + '" data-rol="supremo">Aprobar como supremo</button>' +
           '<button class="btn danger small" type="button" data-rechazar="' + doc.id + '">Rechazar</button>' +
         '</div></div>';
     });
     box.innerHTML = html;
-    box.querySelectorAll("[data-aprobar]").forEach(function(b){ b.addEventListener("click", function(){ aprobarSolicitud(b.getAttribute("data-aprobar")); }); });
+    box.querySelectorAll("[data-aprobar]").forEach(function(b){ b.addEventListener("click", function(){ aprobarSolicitud(b.getAttribute("data-aprobar"), b.getAttribute("data-rol") || "editor"); }); });
     box.querySelectorAll("[data-rechazar]").forEach(function(b){ b.addEventListener("click", function(){ rechazarSolicitud(b.getAttribute("data-rechazar"), b); }); });
   }
   var c = $("solCount");
   c.textContent = pendientes; c.classList.toggle("hidden", pendientes === 0);
 }
-function aprobarSolicitud(id){
+function aprobarSolicitud(id, rol){
+  rol = (rol === "supremo") ? "supremo" : "editor";
   db.collection("solicitudes").doc(id).get().then(function(snap){
     if(!snap.exists) return;
     var d = snap.data();
     var correo = (d.correo || "").toLowerCase().trim();
     if(!correo) throw new Error("La solicitud no trae correo.");
     return db.collection("autorizados").doc(correo).set({
-      correo: correo, nombre: d.nombre || "",
+      correo: correo, nombre: d.nombre || "", rol: rol,
       aprobadoEn: firebase.firestore.FieldValue.serverTimestamp(),
       aprobadoPor: currentUser.email
     }).then(function(){
       return db.collection("solicitudes").doc(id).delete();
     });
-  }).then(function(){ toast("Acceso aprobado. Ya puede entrar y editar."); })
-    .catch(function(err){ showAlert("solAdminError", "No se pudo aprobar: " + err.message); });
+  }).then(function(){ toast(rol === "supremo" ? "Acceso SUPREMO aprobado. Ya tiene control total." : "Acceso de editor aprobado. Ya puede entrar y editar."); })
+    .catch(function(err){
+      if(err.code === "permission-denied"){
+        showAlert("solAdminError", "Firebase rechazó el guardado. Si eres un supremo nombrado (no el correo de empresa), primero hay que publicar una sola vez las reglas que están al final de la pestaña Equipo.");
+      } else {
+        showAlert("solAdminError", "No se pudo aprobar: " + err.message);
+      }
+    });
 }
 function rechazarSolicitud(id, btn){
   if(!confirmState["rej_" + id]){
@@ -728,22 +797,60 @@ function rechazarSolicitud(id, btn){
 /* ===== Equipo: render + acciones (admin) ===== */
 function renderTeam(snap){
   var box = $("teamList");
-  if(snap.empty){ box.innerHTML = '<p class="empty">Todavía no hay nadie autorizado. Aprueba una solicitud o agrega un correo abajo.</p>'; return; }
-  var html = "";
+  var html = '<div class="person"><div class="avatar">S</div><div class="main">' +
+    '<div class="nm">Sibaja Tech (tú)<span class="rolebadge dueno">Dueño · Supremo fijo</span></div>' +
+    '<div class="em">' + esc(CORREO_EMPRESA) + '</div>' +
+    '<div class="when">Este es tu correo de empresa: siempre tiene control total y no se puede bajar ni quitar.</div></div></div>';
+  if(snap.empty){
+    html += '<p class="empty">Todavía no hay nadie más autorizado. Aprueba una solicitud o agrega un correo abajo, con el nivel que tú quieras.</p>';
+  }
   snap.forEach(function(doc){
     var d = doc.data();
-    var correo = d.correo || doc.id;
+    var correo = (d.correo || doc.id || "").toLowerCase();
+    if(correo === CORREO_EMPRESA) return; // el dueño ya se muestra fijo arriba
+    var esSupremo = (d.rol === "supremo" || d.esAdmin === true);
     var ini = (d.nombre || correo).trim().charAt(0) || "?";
     html += '<div class="person"><div class="avatar">' + esc(ini) + '</div><div class="main">' +
-      '<div class="nm">' + esc(d.nombre || "Sin nombre") + '</div>' +
+      '<div class="nm">' + esc(d.nombre || "Sin nombre") +
+      (esSupremo ? '<span class="rolebadge supremo">Supremo</span>' : '<span class="rolebadge editor">Editor</span>') + '</div>' +
       '<div class="em">' + esc(correo) + '</div>' +
-      '<div class="when">' + (d.aprobadoEn ? "Autorizado: " + esc(fmtFecha(d.aprobadoEn)) : "") + '</div></div>' +
-      '<div class="acts"><button class="btn danger small" type="button" data-quitar="' + esc(doc.id) + '">Quitar acceso</button></div></div>';
+      '<div class="when">' + (d.aprobadoEn ? "Autorizado: " + esc(fmtFecha(d.aprobadoEn)) : "") + (d.aprobadoPor ? " · por " + esc(d.aprobadoPor) : "") + '</div></div>' +
+      '<div class="acts">' +
+        (esSupremo
+          ? '<button class="btn secondary small" type="button" data-rolbtn="editor" data-correo="' + esc(correo) + '">Bajar a editor</button>'
+          : '<button class="btn small" type="button" data-rolbtn="supremo" data-correo="' + esc(correo) + '">Subir a supremo</button>') +
+        '<button class="btn danger small" type="button" data-quitar="' + esc(doc.id) + '">Quitar acceso</button>' +
+      '</div></div>';
   });
   box.innerHTML = html;
   box.querySelectorAll("[data-quitar]").forEach(function(b){
     b.addEventListener("click", function(){ quitarAcceso(b.getAttribute("data-quitar"), b); });
   });
+  box.querySelectorAll("[data-rolbtn]").forEach(function(b){
+    b.addEventListener("click", function(){ cambiarRol(b.getAttribute("data-correo"), b.getAttribute("data-rolbtn"), b); });
+  });
+}
+function cambiarRol(correo, nuevoRol, btn){
+  if((correo || "").toLowerCase() === CORREO_EMPRESA){ toast("Tu correo de empresa siempre es supremo: no se puede cambiar."); return; }
+  var key = "rol_" + correo + "_" + nuevoRol;
+  if(!confirmState[key]){
+    confirmState[key] = true;
+    var original = btn.textContent;
+    btn.textContent = "¿Seguro? Toca otra vez";
+    setTimeout(function(){ confirmState[key] = false; btn.textContent = original; }, 3500);
+    return;
+  }
+  btn.disabled = true;
+  db.collection("autorizados").doc(correo).set({ rol: nuevoRol }, { merge:true })
+    .then(function(){ toast(nuevoRol === "supremo" ? correo + " ahora es SUPREMO: tiene control total." : correo + " ahora es solo editor."); })
+    .catch(function(err){
+      btn.disabled = false;
+      if(err.code === "permission-denied"){
+        showAlert("teamError", "Firebase rechazó el cambio de nivel. Si eres un supremo nombrado (no el correo de empresa), primero hay que publicar una sola vez las reglas que están al final de esta pestaña.");
+      } else {
+        showAlert("teamError", "No se pudo cambiar el nivel: " + err.message);
+      }
+    });
 }
 function quitarAcceso(correo, btn){
   if(!confirmState["q_" + correo]){
@@ -754,7 +861,13 @@ function quitarAcceso(correo, btn){
   }
   db.collection("autorizados").doc(correo).delete()
     .then(function(){ toast("Acceso quitado a " + correo + "."); })
-    .catch(function(err){ showAlert("teamError", "No se pudo quitar el acceso: " + err.message); });
+    .catch(function(err){
+      if(err.code === "permission-denied"){
+        showAlert("teamError", "Firebase rechazó quitar el acceso. Si eres un supremo nombrado (no el correo de empresa), primero hay que publicar una sola vez las reglas que están al final de esta pestaña.");
+      } else {
+        showAlert("teamError", "No se pudo quitar el acceso: " + err.message);
+      }
+    });
 }
 
 /* ===== Enviar solicitud (público) ===== */
@@ -802,7 +915,7 @@ function enviarSolicitud(nombre, correo, mensaje){
         from_name: nombre,
         from_email: correo,
         reply_to: correo,
-        message: (mensaje || "Sin mensaje") + "\n\nAprueba o rechaza esta solicitud entrando al Panel Admin de Sibaja Tech con la cuenta sibajatech@gmail.com."
+        message: (mensaje || "Sin mensaje") + "\n\nAprueba o rechaza esta solicitud entrando al Panel Admin de Sibaja Tech con una cuenta suprema (la de empresa sibajatech@gmail.com o una que Marvin haya nombrado suprema)."
       }).then(function(resp){
         var st = resp && resp.status ? resp.status : 200;
         return { guardada: true, correoEstado: "enviado", correoDetalle: "EmailJS aceptó el envío (respuesta " + st + (resp && resp.text ? " " + resp.text : "") + ") a " + CORREO_AVISO + "." };
@@ -928,7 +1041,7 @@ document.addEventListener("DOMContentLoaded", function(){
       .then(function(){ showAlert("saveOk","Cambios guardados en Firebase. Ya quedaron sincronizados."); toast("Cambios guardados."); })
       .catch(function(err){
         if(err.code === "permission-denied"){
-          showAlert("saveError","Guardado rechazado: tu correo todavía no está autorizado. Pide a Marvin que apruebe tu solicitud desde su cuenta de empresa (sibajatech@gmail.com).");
+          showAlert("saveError","Guardado rechazado: tu correo todavía no está autorizado, o eres un supremo nombrado y aún falta publicar las reglas de una sola vez (están al final de la pestaña Equipo). Pide a Marvin que te autorice desde el panel.");
         } else {
           showAlert("saveError","No se pudo guardar: " + err.message);
         }
@@ -941,39 +1054,94 @@ document.addEventListener("DOMContentLoaded", function(){
       .catch(function(err){ showAlert("saveError","No se pudo recargar: " + err.message); });
   });
 
-  /* Agregar autorizado directo (admin) */
+  /* Agregar autorizado directo, con el nivel que elija el supremo */
   $("addTeamBtn").addEventListener("click", function(){
     showAlert("teamError","");
     var nombre = $("addName").value.trim(), correo = $("addEmail").value.trim().toLowerCase();
+    var rol = $("addRol").value === "supremo" ? "supremo" : "editor";
     if(!correo){ showAlert("teamError","Escribe el correo a autorizar."); return; }
+    if(correo === CORREO_EMPRESA){ showAlert("teamError","Ese es tu correo de empresa: ya es supremo fijo, no hace falta agregarlo."); return; }
     $("addTeamBtn").disabled = true;
     db.collection("autorizados").doc(correo).set({
-      correo: correo, nombre: nombre,
+      correo: correo, nombre: nombre, rol: rol,
       aprobadoEn: firebase.firestore.FieldValue.serverTimestamp(),
       aprobadoPor: currentUser.email
-    }).then(function(){ $("addName").value = ""; $("addEmail").value = ""; toast("Correo autorizado: " + correo); })
-      .catch(function(err){ showAlert("teamError","No se pudo autorizar: " + err.message); })
+    }).then(function(){ $("addName").value = ""; $("addEmail").value = ""; toast("Correo autorizado como " + (rol === "supremo" ? "SUPREMO" : "editor") + ": " + correo); })
+      .catch(function(err){
+        if(err.code === "permission-denied"){
+          showAlert("teamError", "Firebase rechazó la autorización. Si eres un supremo nombrado (no el correo de empresa), primero hay que publicar una sola vez las reglas que están al final de esta pestaña.");
+        } else {
+          showAlert("teamError", "No se pudo autorizar: " + err.message);
+        }
+      })
       .then(function(){ $("addTeamBtn").disabled = false; });
+  });
+
+  /* Copiar las reglas de una sola vez */
+  $("copyRulesBtn").addEventListener("click", function(){
+    var ta = $("rulesText");
+    function listo(){ toast("Reglas copiadas. Pégalas en Firebase → Firestore → Reglas y dale Publicar."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(listo).catch(function(){ ta.select(); document.execCommand("copy"); listo(); });
+    } else {
+      ta.select(); document.execCommand("copy"); listo();
+    }
   });
 
   /* Salir */
   $("logoutBtn").addEventListener("click", function(){ auth.signOut(); });
 
-  /* Estado de sesión */
-  auth.onAuthStateChanged(function(user){
-    currentUser = user || null;
-    isAdmin = !!(user && (user.email || "").toLowerCase() === CORREO_EMPRESA);
-    if(unsubSol){ unsubSol(); unsubSol = null; }
-    if(unsubTeam){ unsubTeam(); unsubTeam = null; }
-    if(!user){ showView("viewAuth"); return; }
+  /* Estado de sesión — el nivel de cada quien se lee EN VIVO de la
+     lista de autorizados que controla Marvin: si te sube a supremo
+     o te quita el acceso, tu panel se actualiza solo, sin recargar
+     y sin tocar código. El correo de empresa siempre es supremo. */
+  function aplicarNivel(){
     $("tabBtnSol").classList.toggle("hidden", !isAdmin);
     $("tabBtnTeam").classList.toggle("hidden", !isAdmin);
-    if(isAdmin){
-      showView("viewPanel"); showTab("Editor");
-      subscribeConfig(); subscribeAdmin();
+    if(!isAdmin){
+      if(unsubSol){ unsubSol(); unsubSol = null; }
+      if(unsubTeam){ unsubTeam(); unsubTeam = null; }
+      if(!$("tabSol").classList.contains("hidden") || !$("tabTeam").classList.contains("hidden")) showTab("Editor");
+    }
+    if(isAuthorized || isAdmin){
+      var estabaFuera = $("viewPanel").classList.contains("hidden");
+      showView("viewPanel");
+      if(estabaFuera) showTab("Editor");
+      subscribeConfig();
+      if(isAdmin) subscribeAdmin();
     } else {
       showView("viewPending");
     }
+  }
+  auth.onAuthStateChanged(function(user){
+    currentUser = user || null;
+    if(unsubSol){ unsubSol(); unsubSol = null; }
+    if(unsubTeam){ unsubTeam(); unsubTeam = null; }
+    if(unsubSelf){ unsubSelf(); unsubSelf = null; }
+    if(!user){ isAdmin = false; isAuthorized = false; myRol = ""; showView("viewAuth"); return; }
+    var email = (user.email || "").toLowerCase();
+    if(email === CORREO_EMPRESA){
+      isAdmin = true; isAuthorized = true; myRol = "supremo";
+      aplicarNivel();
+      return;
+    }
+    /* Escuchar mi propio documento de autorizado: ahí vive mi nivel */
+    unsubSelf = db.collection("autorizados").doc(email).onSnapshot(function(snap){
+      if(!snap.exists){
+        isAdmin = false; isAuthorized = false; myRol = "";
+      } else {
+        var d = snap.data() || {};
+        isAuthorized = true;
+        myRol = (d.rol === "supremo" || d.esAdmin === true) ? "supremo" : "editor";
+        isAdmin = (myRol === "supremo");
+      }
+      aplicarNivel();
+    }, function(err){
+      /* Con las reglas anteriores, un correo no autorizado no puede
+         leer ni su propio documento: se queda en pantalla de espera. */
+      isAdmin = false; isAuthorized = false; myRol = "";
+      aplicarNivel();
+    });
   });
 });
 </script>
