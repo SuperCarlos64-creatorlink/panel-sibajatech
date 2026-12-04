@@ -315,6 +315,10 @@
             <div class="money"><input type="number" id="fMantAnio" min="0" step="1" /></div>
           </div>
         </div>
+        <div class="btnrow">
+          <button class="btn secondary" type="button" id="resetPreciosBtn">Restablecer precios originales</button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Restablece los 5 planes (Mini $399, Landing $799, Negocio $1,499, Tienda $2,999, Completo $6,999) y el mantenimiento ($199/mes, $1,999/año) a sus precios originales. <strong>No toca la promoción</strong>, los textos ni las imágenes. Después dale a «Guardar cambios» para aplicarlos.</p>
       </div>
 
       <div class="card">
@@ -1064,6 +1068,26 @@ document.addEventListener("DOMContentLoaded", function(){
         }
       })
       .then(function(){ $("saveBtn").disabled = false; });
+  });
+  /* Restablecer precios: vuelve los 5 planes y el mantenimiento a
+     sus valores originales SOLO en el formulario (el guardado sigue
+     siendo con «Guardar cambios»). La promoción NO se toca: ni el
+     descuento, ni el texto, ni la fecha de término. */
+  $("resetPreciosBtn").addEventListener("click", function(){
+    var btn = $("resetPreciosBtn");
+    if(!confirmState["resetPrecios"]){
+      confirmState["resetPrecios"] = true;
+      btn.textContent = "¿Seguro? Toca otra vez para restablecer";
+      setTimeout(function(){ confirmState["resetPrecios"] = false; btn.textContent = "Restablecer precios originales"; }, 3500);
+      return;
+    }
+    confirmState["resetPrecios"] = false;
+    btn.textContent = "Restablecer precios originales";
+    PLANES.forEach(function(p){ $("price_" + p.id).value = p.def; });
+    $("fMantMes").value = 199;
+    $("fMantAnio").value = 1999;
+    showAlert("saveError",""); showAlert("saveOk","");
+    toast("Precios restablecidos a los originales. La promoción quedó igual. Dale a «Guardar cambios» para aplicar.");
   });
   $("reloadCfgBtn").addEventListener("click", function(){
     db.collection("config").doc("sitio").get()
