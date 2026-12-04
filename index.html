@@ -47,7 +47,7 @@
   .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
   label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
   label:first-of-type{margin-top:0}
-  input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="url"],textarea,select{
+  input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="url"],input[type="datetime-local"],textarea,select{
     width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
   textarea{min-height:74px;resize:vertical}
   input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
@@ -116,6 +116,13 @@
   .foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
   .savebar{position:sticky;bottom:12px;display:flex;gap:10px;justify-content:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:14px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
   code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  /* Contador automático de la promoción */
+  .countdown{margin-top:14px;border-radius:12px;padding:13px 15px;background:var(--accent-soft);color:var(--accent);font-size:15px}
+  .countdown .cd-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:2px}
+  .countdown .cd-time{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+  .countdown .cd-fin{font-size:13px;font-weight:600}
+  .countdown.warnbox{background:var(--warn-soft);color:var(--warn);font-size:14px;font-weight:600}
+  .countdown.ended{background:var(--bad-soft);color:var(--bad);font-size:14.5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -256,6 +263,7 @@
 
       <div class="card">
         <h2>Promoción</h2>
+        <p class="hint">Al activar la promoción y elegir cuándo termina, el contador de tiempo se agrega <strong>solo y en automático</strong>: la página principal lo muestra contando hacia atrás y la promoción se apaga sola al llegar a cero. No tienes que escribir la fecha a mano.</p>
         <div class="grid2">
           <div>
             <label for="fPromoActiva">¿Promoción activa?</label>
@@ -270,9 +278,11 @@
           </div>
         </div>
         <label for="fPromoTexto">Texto de la promoción</label>
-        <input type="text" id="fPromoTexto" placeholder="Ej. Black Friday — 20% de descuento hasta el 7 de diciembre" />
-        <label for="fPromoFin">Termina el (texto o fecha)</label>
-        <input type="text" id="fPromoFin" placeholder="Ej. 7 de diciembre, 11:59 p.m." />
+        <input type="text" id="fPromoTexto" placeholder="Ej. Black Friday — 20% de descuento" />
+        <label for="fPromoFin">Termina el (día y hora exactos)</label>
+        <input type="datetime-local" id="fPromoFin" />
+        <p class="hint" style="margin:6px 0 0">Elige el día y la hora en que termina. Con eso el contador se crea automáticamente al guardar.</p>
+        <div class="countdown hidden" id="promoCountdown" role="status" aria-live="off"></div>
       </div>
 
       <div class="card">
@@ -457,6 +467,81 @@ function updatePreview(id){
     w.innerHTML = '<div class="noimg">Sin imagen</div>';
   }
 }
+/* ===== Contador automático de la promoción =====
+   La fecha de término se elige con el selector de día y hora y se
+   guarda como fecha exacta en ISO (promoFin). La página principal
+   lee esa fecha y muestra el contador por sí sola; al llegar a
+   cero, la promoción se considera terminada sin tocar nada. */
+var promoTickTimer = null;
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function promoFinDate(){
+  var v = $("fPromoFin").value;
+  if(!v) return null;
+  var d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+function toLocalInputValue(d){
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function promoFinDesdeDatos(d){
+  /* Acepta el ISO nuevo y también el texto libre de guardados
+     anteriores (ej. "14 de diciembre, 11:59"), para convertirlo
+     una sola vez y que el contador nazca sin capturar nada más. */
+  if(!d.promoFin) return null;
+  var raw = String(d.promoFin);
+  if(/\d{4}-\d{2}-\d{2}/.test(raw)){
+    var iso = new Date(raw);
+    if(!isNaN(iso.getTime())) return iso;
+  }
+  var meses = { enero:0, febrero:1, marzo:2, abril:3, mayo:4, junio:5, julio:6, agosto:7, septiembre:8, setiembre:8, octubre:9, noviembre:10, diciembre:11 };
+  var m = raw.toLowerCase().match(/(\d{1,2})\s+de\s+([a-záéíóú]+)(?:\s+de\s+(\d{4}))?/);
+  if(m && meses[m[2]] !== undefined){
+    var now = new Date();
+    var anio = m[3] ? parseInt(m[3], 10) : now.getFullYear();
+    var hm = raw.match(/(\d{1,2}):(\d{2})/);
+    var hh = hm ? parseInt(hm[1], 10) : 23;
+    var mi = hm ? parseInt(hm[2], 10) : 59;
+    if(/p\.?\s?m/i.test(raw) && hh < 12) hh += 12;
+    if(/a\.?\s?m/i.test(raw) && hh === 12) hh = 0;
+    var cand = new Date(anio, meses[m[2]], parseInt(m[1], 10), hh, mi, 0, 0);
+    if(!m[3] && cand.getTime() < now.getTime() - 86400000) cand.setFullYear(anio + 1);
+    return cand;
+  }
+  return null;
+}
+function renderPromoCountdown(){
+  var box = $("promoCountdown");
+  if(promoTickTimer){ clearInterval(promoTickTimer); promoTickTimer = null; }
+  if($("fPromoActiva").value !== "si"){ box.className = "countdown hidden"; box.innerHTML = ""; return; }
+  var fin = promoFinDate();
+  if(!fin){
+    box.className = "countdown warnbox";
+    box.textContent = "Falta elegir el día y la hora en que termina: sin eso no se puede crear el contador.";
+    return;
+  }
+  var finTxt = fin.toLocaleString("es-MX", { weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit" });
+  function tick(){
+    var diff = fin.getTime() - Date.now();
+    if(diff <= 0){
+      box.className = "countdown ended";
+      box.textContent = "Esta promoción ya terminó (" + finTxt + "). Si guardas así, la página principal la apaga y vuelve a los precios normales.";
+      if(promoTickTimer){ clearInterval(promoTickTimer); promoTickTimer = null; }
+      return;
+    }
+    box.className = "countdown";
+    var s = Math.floor(diff / 1000);
+    var dias = Math.floor(s / 86400); s -= dias * 86400;
+    var hrs = Math.floor(s / 3600); s -= hrs * 3600;
+    var min = Math.floor(s / 60); var seg = s - min * 60;
+    var tiempo = (dias > 0 ? dias + "d " : "") + pad2(hrs) + ":" + pad2(min) + ":" + pad2(seg);
+    box.innerHTML = '<span class="cd-label">Contador automático · así va contando en la página</span>' +
+      '<span class="cd-time">' + tiempo + '</span>' +
+      '<span class="cd-fin"> · termina el ' + esc(finTxt) + '</span>';
+  }
+  tick();
+  promoTickTimer = setInterval(tick, 1000);
+}
+
 function fillEditor(d){
   d = d || {};
   var precios = d.precios || {};
@@ -469,7 +554,9 @@ function fillEditor(d){
   $("fPromoActiva").value = d.promoActiva ? "si" : "no";
   $("fPromoPct").value = d.promoPct != null ? d.promoPct : 0;
   $("fPromoTexto").value = d.promoTexto || "";
-  $("fPromoFin").value = d.promoFin || "";
+  var finGuardado = promoFinDesdeDatos(d);
+  $("fPromoFin").value = finGuardado ? toLocalInputValue(finGuardado) : "";
+  renderPromoCountdown();
   $("fTitulo").value = d.titulo || "";
   $("fSubtitulo").value = d.subtitulo || "";
   $("fWhatsapp").value = d.whatsapp || "525665359955";
@@ -493,7 +580,7 @@ function collectEditor(){
     promoActiva: $("fPromoActiva").value === "si",
     promoPct: Number($("fPromoPct").value) || 0,
     promoTexto: $("fPromoTexto").value.trim(),
-    promoFin: $("fPromoFin").value.trim(),
+    promoFin: (function(){ var fd = promoFinDate(); return fd ? fd.toISOString() : ""; })(),
     titulo: $("fTitulo").value.trim(),
     subtitulo: $("fSubtitulo").value.trim(),
     whatsapp: $("fWhatsapp").value.replace(/\D/g, ""),
@@ -706,6 +793,11 @@ function textoResultadoSolicitud(res){
 document.addEventListener("DOMContentLoaded", function(){
   buildEditor();
   $("emailjsBadge").classList.toggle("hidden", emailjsReady());
+
+  /* Contador automático: se actualiza solo al cambiar la promoción */
+  $("fPromoActiva").addEventListener("change", renderPromoCountdown);
+  $("fPromoFin").addEventListener("input", renderPromoCountdown);
+  $("fPromoFin").addEventListener("change", renderPromoCountdown);
 
   try{
     firebase.initializeApp(firebaseConfig);
