@@ -371,6 +371,10 @@
         <h2>Precios de los planes</h2>
         <p class="hint">Estos precios se guardan en Firebase (documento <code>config/sitio</code>) y quedan sincronizados para que la página principal los lea. Precios en pesos mexicanos.</p>
         <div id="plansBox"></div>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="btn secondary" type="button" id="addPlanBtn">+ Agregar plan</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Para agregar un plan nuevo, dale al botón y llena sus datos abajo en «Contenido de cada plan». <strong>Para guardar, cada plan debe tener: nombre, precio mayor a $0, descripción corta y al menos una característica.</strong> Si algo falta, al guardar te digo exactamente qué plan y qué le falta.</p>
         <div class="grid2" style="margin-top:6px">
           <div>
             <label for="fMantMes">Mantenimiento mensual (MXN)</label>
@@ -385,7 +389,7 @@
           <button class="btn secondary" type="button" id="resetPreciosBtn">Restablecer precios originales</button>
         </div>
         <p class="supremo-note hidden" id="resetNote" style="margin-top:12px">Solo Supremo: restablecer los precios es una acción delicada, por eso está bloqueada para editores.</p>
-        <p class="hint" style="margin:8px 0 0">Restablece los 5 planes (Mini $399, Landing $799, Negocio $1,499, Tienda $2,999, Completo $6,999) y el mantenimiento ($199/mes, $1,999/año) a sus precios originales. <strong>No toca la promoción</strong>, los textos ni las imágenes. Después dale a «Guardar cambios» para aplicarlos.</p>
+        <p class="hint" style="margin:8px 0 0">Restablece los planes fijos (Mini $399, Landing $799, Negocio $1,499, Tienda $2,999, Completo $6,999, Invitación Digital $299) y el mantenimiento ($199/mes, $1,999/año) a sus precios originales. <strong>No toca la promoción</strong>, los textos ni las imágenes, y no toca los planes que agregaste tú. Después dale a «Guardar cambios» para aplicarlos.</p>
       </div>
 
       <div class="card">
@@ -419,13 +423,7 @@
           <option value="todos">A todos los planes</option>
           <option value="elegir">Elegir a cuáles planes</option>
         </select>
-        <div id="promoPlanesBox" class="hidden">
-          <label class="pv-check"><input type="checkbox" id="promoPlan_mini" checked /> Plan Mini</label>
-          <label class="pv-check"><input type="checkbox" id="promoPlan_landing" checked /> Plan Landing</label>
-          <label class="pv-check"><input type="checkbox" id="promoPlan_negocio" checked /> Plan Negocio</label>
-          <label class="pv-check"><input type="checkbox" id="promoPlan_tienda" checked /> Plan Tienda</label>
-          <label class="pv-check"><input type="checkbox" id="promoPlan_completo" checked /> Plan Completo</label>
-        </div>
+        <div id="promoPlanesBox" class="hidden"><!-- Casillas por plan, se crean solas según los planes que existan --></div>
         <p class="hint" style="margin:10px 0 0">Aunque no haya promoción activa, <strong>todos estos campos quedan siempre visibles y editables</strong>: puedes preparar la siguiente promoción con calma y encenderla cuando quieras. Nada se oculta ni se bloquea.</p>
         <h3 style="margin-top:18px">Colores del banner de la promoción</h3>
         <p class="hint">Son los colores propios del banner de la promo (aparte de los colores generales de la página): el fondo del banner, el color del texto y el color de acento con el que se ven el porcentaje de descuento y el botón. La vista previa de abajo los aplica al momento.</p>
@@ -447,7 +445,7 @@
           <div class="mapa-slot" data-pos="antes-planes" role="button" tabindex="0" aria-label="Colocar el banner antes de Planes"><span class="mapa-hint">Toca aquí: antes de Planes</span></div>
           <div class="mapa-bloque">
             <div class="mapa-bloque-txt">Planes</div>
-            <small>Los 5 planes con sus precios</small>
+            <small>Los planes con sus precios</small>
           </div>
           <div class="mapa-slot" data-pos="despues-planes" role="button" tabindex="0" aria-label="Colocar el banner después de Planes"><span class="mapa-hint">Toca aquí: después de Planes</span></div>
           <div class="mapa-bloque">
@@ -720,8 +718,15 @@ var PLANES = [
   { id:"landing",  nombre:"Plan Landing",  desc:"Una sección · botón de WhatsApp · diseño para celular · servidor incluido · 2 meses de mantenimiento", def:799 },
   { id:"negocio",  nombre:"Plan Negocio",  desc:"Varias secciones (inicio, servicios, galería, ubicación y contacto) · servidor · 4 meses de mantenimiento", def:1499 },
   { id:"tienda",   nombre:"Plan Tienda",   desc:"Catálogo · carrito · pedidos por WhatsApp · servidor · 6 meses de mantenimiento", def:2999 },
-  { id:"completo", nombre:"Plan Completo", desc:"Página o tienda completa · diseño personalizado con tus colores y logo · servidor · 12 meses de mantenimiento", def:6999 }
+  { id:"completo", nombre:"Plan Completo", desc:"Página o tienda completa · diseño personalizado con tus colores y logo · servidor · 12 meses de mantenimiento", def:6999 },
+  { id:"invitacion", nombre:"Invitación Digital", desc:"Invitación para bodas, XV años, cumpleaños y eventos · diseño personalizado · se comparte por enlace o código QR", def:299 }
 ];
+/* Planes fijos (los 5 originales + Invitación Digital). Solo los planes
+   agregados con el botón «Agregar plan» (id que empieza con "plan-")
+   se pueden eliminar desde el panel, para no borrar un plan base por
+   accidente. */
+var PLANES_FIJOS = ["mini","landing","negocio","tienda","completo","invitacion"];
+function esPlanFijo(id){ return PLANES_FIJOS.indexOf(id) >= 0; }
 var IMAGENES = [
   { id:"logo",    nombre:"Logo de Sibaja Tech", desc:"El logo que se muestra en la página principal." },
   { id:"portada", nombre:"Imagen de portada",   desc:"La imagen grande de la parte de arriba de la página." },
@@ -746,7 +751,8 @@ var PLANES_CONTENIDO_DEF = [
   { id:"landing",  descripcion:"Una sección con servidor incluido.", caracteristicas:["Una sección","Botón de WhatsApp","Diseño para celular","Servidor incluido","2 meses de mantenimiento"] },
   { id:"negocio",  descripcion:"Varias secciones para negocios establecidos.", caracteristicas:["Varias secciones: inicio, servicios, galería, ubicación y contacto","Botón de WhatsApp","Diseño para celular","Servidor incluido","4 meses de mantenimiento"] },
   { id:"tienda",   descripcion:"Tienda en línea con catálogo y carrito.", caracteristicas:["Catálogo de productos","Carrito de compras","Pedidos por WhatsApp","Diseño para celular","Servidor incluido","6 meses de mantenimiento"] },
-  { id:"completo", descripcion:"Página o tienda completa, con diseño personalizado.", caracteristicas:["Página o tienda completa","Diseño personalizado con tus colores y logo","Secciones: servicios, galería, ubicación y contacto","Botón de WhatsApp","Diseño para celular","Servidor incluido","12 meses de mantenimiento"] }
+  { id:"completo", descripcion:"Página o tienda completa, con diseño personalizado.", caracteristicas:["Página o tienda completa","Diseño personalizado con tus colores y logo","Secciones: servicios, galería, ubicación y contacto","Botón de WhatsApp","Diseño para celular","Servidor incluido","12 meses de mantenimiento"] },
+  { id:"invitacion", descripcion:"Invitación digital para bodas, XV años, cumpleaños y eventos.", caracteristicas:["Invitación para bodas, XV años, cumpleaños y eventos","Diseño personalizado con tus colores y fotos","Confirmación de asistencia por WhatsApp","Diseño adaptable a celular","Se comparte por enlace o código QR"] }
 ];
 function planDef(id){
   for(var i = 0; i < PLANES_CONTENIDO_DEF.length; i++) if(PLANES_CONTENIDO_DEF[i].id === id) return PLANES_CONTENIDO_DEF[i];
@@ -773,13 +779,14 @@ var pasosState = PASOS_DEF.slice();   // estado editable de los pasos del proces
 function buildEditor(){
   var ph = "";
   PLANES.forEach(function(p){
-    ph += '<div class="planrow"><div><div class="pname">' + esc(p.nombre) + '</div><div class="pdesc">' + esc(p.desc) + '</div></div>' +
-          '<div class="money"><input type="number" min="0" step="1" id="price_' + p.id + '" value="' + p.def + '" aria-label="Precio ' + esc(p.nombre) + '" /></div></div>';
+    ph += '<div class="planrow"><div><div class="pname">' + esc(nombrePlan(p)) + '</div><div class="pdesc">' + esc(p.desc) + '</div></div>' +
+          '<div class="money"><input type="number" min="0" step="1" id="price_' + p.id + '" value="' + p.def + '" aria-label="Precio ' + esc(nombrePlan(p)) + '" /></div></div>';
   });
   $("plansBox").innerHTML = ph;
   PLANES.forEach(function(p){
     $("price_" + p.id).addEventListener("input", renderPromoPreview);
   });
+  buildPromoPlanCheckboxes();
 
   var ih = "";
   IMAGENES.forEach(function(im){
@@ -792,6 +799,80 @@ function buildEditor(){
   IMAGENES.forEach(function(im){
     $("img_" + im.id).addEventListener("input", function(){ updatePreview(im.id); });
   });
+}
+/* Nombre que se muestra de un plan (si aún no tiene nombre, «Nuevo plan») */
+function nombrePlan(p){ return (p && p.nombre && String(p.nombre).trim()) ? String(p.nombre).trim() : "Nuevo plan"; }
+/* Casillas de «¿A qué planes aplica el descuento?»: se crean solas
+   según los planes que existan, así un plan nuevo también aparece. */
+function buildPromoPlanCheckboxes(){
+  var box = $("promoPlanesBox");
+  if(!box) return;
+  var marcados = {};
+  PLANES.forEach(function(p){
+    var c = $("promoPlan_" + p.id);
+    if(c) marcados[p.id] = c.checked;
+  });
+  var h = "";
+  PLANES.forEach(function(p){
+    var chk = (marcados[p.id] === undefined) ? true : marcados[p.id];
+    h += '<label class="pv-check"><input type="checkbox" id="promoPlan_' + p.id + '"' + (chk ? ' checked' : '') + ' /> ' + esc(nombrePlan(p)) + '</label>';
+  });
+  box.innerHTML = h;
+  PLANES.forEach(function(p){
+    var c = $("promoPlan_" + p.id);
+    if(c) c.addEventListener("change", renderPromoPreview);
+  });
+}
+/* Vuelve a dibujar los editores de planes (precios, contenido y
+   casillas de promo) después de agregar, eliminar o cargar planes. */
+function reconstruirEditoresPlanes(){
+  buildEditor();
+  buildPlanContenido();
+  renderPromoPreview();
+}
+/* Agrega un plan nuevo y vacío: hay que ponerle nombre, precio,
+   descripción y al menos una característica antes de guardar. */
+function agregarPlan(){
+  var id = "plan-" + Date.now();
+  PLANES.push({ id:id, nombre:"", desc:"", def:0 });
+  contenidoState[id] = { nombre:"", descripcion:"", caracteristicas:[] };
+  reconstruirEditoresPlanes();
+  toast("Plan nuevo agregado. Ponle nombre, precio, descripción y al menos una característica, y luego dale a «Guardar cambios».");
+  var el = $("pc_nombre_" + id);
+  if(el){ el.focus(); el.scrollIntoView({ behavior:"smooth", block:"center" }); }
+}
+/* Elimina un plan agregado con el botón (los fijos no se pueden
+   borrar desde el panel). Solo se quita de verdad al guardar. */
+function eliminarPlan(id){
+  var p = null;
+  PLANES.forEach(function(x){ if(x.id === id) p = x; });
+  if(!p) return;
+  if(esPlanFijo(id)){ toast("Ese plan es de los fijos y no se puede eliminar desde el panel."); return; }
+  if(!window.confirm("¿Seguro que quieres eliminar el plan «" + nombrePlan(p) + "»? Se quita del panel y de la página cuando guardes los cambios.")) return;
+  PLANES = PLANES.filter(function(x){ return x.id !== id; });
+  delete contenidoState[id];
+  reconstruirEditoresPlanes();
+  toast("Plan eliminado. Dale a «Guardar cambios» para aplicar.");
+}
+/* Revisa que cada plan tenga lo obligatorio antes de guardar.
+   Devuelve la lista de cosas que faltan (vacía = todo bien). */
+function validarPlanes(){
+  var errores = [];
+  PLANES.forEach(function(p){
+    var st = contenidoState[p.id] || {};
+    var nombre = (st.nombre || "").trim() || (p.nombre || "").trim();
+    var precioEl = $("price_" + p.id);
+    var precio = precioEl ? (Number(precioEl.value) || 0) : (Number(p.def) || 0);
+    var desc = (st.descripcion || "").trim();
+    var feats = (st.caracteristicas || []).map(function(x){ return String(x).trim(); }).filter(function(x){ return x !== ""; });
+    var faltan = [];
+    if(!nombre) faltan.push("nombre");
+    if(!(precio > 0)) faltan.push("precio mayor a $0");
+    if(!desc) faltan.push("descripción corta");
+    if(!feats.length) faltan.push("al menos una característica");
+    if(faltan.length) errores.push("«" + (nombre || "Plan sin nombre") + "» le falta: " + faltan.join(", ") + ".");
+  });
+  return errores;
 }
 function updatePreview(id){
   var url = $("img_" + id).value.trim();
@@ -855,11 +936,12 @@ function buildPlanContenido(){
   ensureContenidoState();
   var h = "";
   PLANES.forEach(function(p){
-    h += '<div class="planedit"><h3>' + esc(p.nombre) + '</h3>' +
-      '<label for="pc_nombre_' + p.id + '">Nombre del plan</label><input type="text" id="pc_nombre_' + p.id + '" />' +
-      '<label for="pc_desc_' + p.id + '">Descripción corta</label><input type="text" id="pc_desc_' + p.id + '" />' +
-      '<label>Características (en orden)</label><div id="pc_feats_' + p.id + '"></div>' +
-      '<button class="btn secondary small" type="button" data-addfeat="' + p.id + '">+ Agregar característica</button></div>';
+    h += '<div class="planedit"><h3>' + esc(nombrePlan(p)) + '</h3>' +
+      '<label for="pc_nombre_' + p.id + '">Nombre del plan *</label><input type="text" id="pc_nombre_' + p.id + '" placeholder="Ej. Invitación Digital" />' +
+      '<label for="pc_desc_' + p.id + '">Descripción corta *</label><input type="text" id="pc_desc_' + p.id + '" placeholder="Ej. Invitación digital para bodas, XV años y cumpleaños." />' +
+      '<label>Características (en orden) *</label><div id="pc_feats_' + p.id + '"></div>' +
+      '<button class="btn secondary small" type="button" data-addfeat="' + p.id + '">+ Agregar característica</button>' +
+      (esPlanFijo(p.id) ? '' : '<button class="btn secondary small" type="button" data-delplan="' + p.id + '" style="margin-left:8px;color:#f87171;border-color:#f87171">Eliminar plan</button>') + '</div>';
   });
   $("planesContenidoBox").innerHTML = h;
   PLANES.forEach(function(p){
@@ -945,6 +1027,11 @@ function wireListEditors(){
     if(delPlan){
       contenidoState[delPlan].caracteristicas.splice(parseInt(t.getAttribute("data-idx"), 10), 1);
       renderFeats(delPlan);
+      return;
+    }
+    var delPlanBtn = t.getAttribute("data-delplan");
+    if(delPlanBtn){
+      eliminarPlan(delPlanBtn);
       return;
     }
     var pmv = t.getAttribute("data-pasomove");
@@ -1213,7 +1300,7 @@ function renderPromoPreview(){
     (estado === "on" ? 'Así quedan los precios con el ' + pct + '% de descuento' : 'Precios en la página (sin promoción)') + '</div>';
   PLANES.forEach(function(p){
     var precio = Number($("price_" + p.id).value) || 0;
-    var nombre = (contenidoState[p.id] && contenidoState[p.id].nombre) || p.nombre;
+    var nombre = ((contenidoState[p.id] && contenidoState[p.id].nombre) || p.nombre || "").trim() || "Nuevo plan";
     var conDesc = estado === "on" && pct > 0 && (aplica === null || aplica.indexOf(p.id) >= 0);
     if(conDesc){
       var nuevo = Math.round(precio * (1 - pct / 100));
@@ -1251,6 +1338,22 @@ function renderPromoPreview(){
 function fillEditor(d){
   d = d || {};
   var precios = d.precios || {};
+  var planesGuardados0 = d.planes || {};
+  /* Planes que ya existen en Firebase pero no en la lista fija
+     (agregados antes con el botón «Agregar plan»): se suman a la
+     lista para que no se pierdan al recargar el panel. */
+  var llaves = {};
+  Object.keys(precios).forEach(function(k){ llaves[k] = true; });
+  Object.keys(planesGuardados0).forEach(function(k){ llaves[k] = true; });
+  var huboNuevos = false;
+  Object.keys(llaves).forEach(function(k){
+    if(!PLANES.some(function(p){ return p.id === k; })){
+      var g = planesGuardados0[k] || {};
+      PLANES.push({ id:k, nombre:(g.nombre || k), desc:(g.descripcion || ""), def:(Number(precios[k]) || 0) });
+      huboNuevos = true;
+    }
+  });
+  if(huboNuevos) reconstruirEditoresPlanes();
   PLANES.forEach(function(p){
     var v = precios[p.id];
     $("price_" + p.id).value = (v === undefined || v === null || v === "") ? p.def : v;
@@ -1659,6 +1762,8 @@ document.addEventListener("DOMContentLoaded", function(){
   buildEditor();
   buildColores();
   buildPlanContenido();
+  var addPlanBtn = $("addPlanBtn");
+  if(addPlanBtn) addPlanBtn.addEventListener("click", agregarPlan);
   renderPasos();
   wireListEditors();
   aplicarBloqueosRol();
@@ -1784,6 +1889,11 @@ document.addEventListener("DOMContentLoaded", function(){
   /* Guardar configuración */
   $("saveBtn").addEventListener("click", function(){
     showAlert("saveError",""); showAlert("saveOk","");
+    var errores = validarPlanes();
+    if(errores.length){
+      showAlert("saveError","No se guardó porque faltan datos en los planes:<br>• " + errores.join("<br>• ") + "<br>Completa lo que falta y vuelve a darle a «Guardar cambios».");
+      return;
+    }
     $("saveBtn").disabled = true;
     db.collection("config").doc("sitio").set(collectEditor(), { merge:true })
       .then(function(){ showAlert("saveOk","Cambios guardados en Firebase. Ya quedaron sincronizados."); toast("Cambios guardados."); })
@@ -1810,7 +1920,7 @@ document.addEventListener("DOMContentLoaded", function(){
     }
     confirmState["resetPrecios"] = false;
     btn.textContent = "Restablecer precios originales";
-    PLANES.forEach(function(p){ $("price_" + p.id).value = p.def; });
+    PLANES.forEach(function(p){ if(esPlanFijo(p.id)) $("price_" + p.id).value = p.def; });
     $("fMantMes").value = 199;
     $("fMantAnio").value = 1999;
     showAlert("saveError",""); showAlert("saveOk","");
